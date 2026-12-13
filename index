@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFE RPG — Project 2027</title>
+<style>
+:root{
+ --bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#253247;--text:#edf3ff;
+ --muted:#91a0b8;--cyan:#55d6e8;--blue:#7297ff;--gold:#f2c66d;--green:#62d6a5;
+ --red:#ff7c89;--purple:#b99aff;--radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172b43 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1450px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07101c;font-weight:950;font-size:20px;box-shadow:0 0 30px #55d6e833}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800;text-transform:uppercase}
+h1{font-size:23px;margin:0;letter-spacing:.5px}
+.top-actions{display:flex;gap:9px;align-items:center}
+button,.btn{border:1px solid var(--line);background:#172337;color:var(--text);padding:10px 14px;border-radius:11px;font-weight:700;transition:.18s}
+button:hover{transform:translateY(-1px);border-color:#5b789e;background:#1c2b42}
+button.primary{background:linear-gradient(135deg,#4bc9dc,#7297ff);border:0;color:#06111c}
+button.subtle{background:transparent}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:linear-gradient(145deg,#141f30ee,#101827ee);border:1px solid var(--line);border-radius:var(--radius);padding:21px;box-shadow:0 12px 35px #0002}
+.hero-main{position:relative;overflow:hidden;min-height:220px;background:linear-gradient(110deg,#142d42,#17213a 65%,#282044)}
+.hero-main:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #6be4ed2c;border-radius:50%;right:5%;top:-90px;box-shadow:0 0 0 28px #6be4ed08,0 0 0 58px #6be4ed06}
+.hero-main>*{position:relative;z-index:1}
+.hero-title{font-size:clamp(25px,4vw,39px);line-height:1.1;margin:10px 0}
+.hero-copy{color:#bdcbe0;max-width:580px}
+.level-row{display:flex;align-items:center;gap:12px;margin-top:22px}
+.level-badge{width:54px;height:54px;border:1px solid #77dce8;border-radius:16px;display:grid;place-items:center;color:var(--cyan);font-size:21px;font-weight:900;background:#0d2634}
+.progress-wrap{flex:1}
+.progress-label{display:flex;justify-content:space-between;color:#c5d2e5;font-size:12px;margin-bottom:7px}
+.progress{height:9px;border-radius:99px;background:#26344a;overflow:hidden}
+.progress>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width .3s}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#0d1726a8;border:1px solid #2a3b52;border-radius:14px;padding:17px}
+.stat strong{display:block;font-size:27px;margin:4px 0}
+.stat small{color:var(--muted)}
+.stat .accent{color:var(--gold)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:26px 0 13px}
+.section-head h2{font-size:17px;margin:0}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.domain-card{padding:17px;position:relative;overflow:hidden}
+.domain-top{display:flex;justify-content:space-between;align-items:center}
+.domain-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#ffffff0b}
+.domain-card h3{margin:13px 0 2px;font-size:16px}
+.domain-card .desc{font-size:12px;color:var(--muted);min-height:34px}
+.domain-meta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 7px;font-size:12px}
+.domain-meta b{color:var(--domain)}
+.domain-card .progress>span{background:var(--domain)}
+.domain-bottom{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:9px}
+.quest-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.quest-list{display:grid;gap:9px}
+.quest{display:flex;align-items:center;gap:12px;background:#0d1725;border:1px solid var(--line);border-radius:13px;padding:12px}
+.quest.done{opacity:.55}
+.quest.done .quest-name{text-decoration:line-through}
+.quest-check{width:23px;height:23px;flex:none;border-radius:7px;border:1px solid #526783;background:#142236;color:var(--green);display:grid;place-items:center;padding:0}
+.quest-info{flex:1;min-width:0}
+.quest-name{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quest-detail{font-size:11px;color:var(--muted)}
+.xp{color:var(--gold);font-size:12px;font-weight:800;white-space:nowrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-size:11px;color:var(--muted);font-weight:700}
+input,select,textarea{width:100%;background:#0b1421;border:1px solid #2b3a50;border-radius:10px;padding:10px;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+textarea{resize:vertical;min-height:66px}
+.add-btn{width:100%;margin-top:11px}
+.goal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.goal{padding:17px}
+.goal .tag{font-size:10px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;font-weight:800}
+.goal h3{font-size:15px;margin:8px 0 5px}
+.goal p{font-size:12px;color:var(--muted);margin:0 0 13px}
+.achievement-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.achievement{border:1px solid var(--line);background:#0e1827;border-radius:13px;padding:13px;display:flex;gap:10px;align-items:center}
+.achievement.locked{opacity:.4;filter:grayscale(1)}
+.achievement .medal{font-size:23px}
+.achievement b{display:block;font-size:12px}
+.achievement small{color:var(--muted);font-size:10px}
+.history{display:grid;gap:7px}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #243247;font-size:12px}
+.history-row span:last-child{color:var(--gold);font-weight:800;white-space:nowrap}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed #34445c;border-radius:12px}
+.footer{margin:24px 0 8px;text-align:center;color:#66758d;font-size:11px}
+.toast{position:fixed;right:22px;bottom:22px;background:#193344;border:1px solid #4acbd8;color:white;padding:13px 17px;border-radius:12px;box-shadow:0 10px 35px #0008;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.quest-layout{grid-template-columns:1fr}.goal-grid{grid-template-columns:1fr 1fr}.achievement-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.app{padding:15px}.topbar{align-items:flex-start}.top-actions{flex-direction:column;align-items:stretch}.grid,.goal-grid{grid-template-columns:1fr}.hero-stats{grid-template-columns:1fr 1fr}.achievement-grid{grid-template-columns:1fr 1fr}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="logo">R</div><div><div class="eyebrow">Personal progression system</div><h1>LIFE RPG <span style="color:var(--muted);font-weight:400">/ PROJECT 2027</span></h1></div></div>
+ <div class="top-actions"><button class="subtle" id="exportBtn">Exportieren</button><button class="subtle" id="resetBtn">Reset</button></div>
+</header>
+
+<section class="hero">
+ <div class="panel hero-main">
+  <div class="eyebrow">Main quest · December 2026 — December 2027</div>
+  <div class="hero-title">Become the person<br>you are building.</div>
+  <div class="hero-copy">Lerne. Baue. Repariere. Entwickle dich. Jede echte Fähigkeit zählt als Fortschritt.</div>
+  <div class="level-row">
+   <div class="level-badge" id="overallLevel">01</div>
+   <div class="progress-wrap"><div class="progress-label"><span id="rankName">ROOKIE</span><span id="overallProgressText">0 / 100 XP</span></div><div class="progress"><span id="overallProgress"></span></div></div>
+  </div>
+ </div>
+ <div class="hero-stats">
+  <div class="stat"><small>TOTAL EXPERIENCE</small><strong id="totalXP">0</strong><small>XP gesammelt</small></div>
+  <div class="stat"><small>QUESTS COMPLETED</small><strong id="completedCount">0</strong><small>Missionen abgeschlossen</small></div>
+  <div class="stat"><small>ACTIVE SKILLS</small><strong>6</strong><small>Entwicklungsbereiche</small></div>
+  <div class="stat"><small>TIME LEFT</small><strong class="accent" id="daysLeft">—</strong><small>Tage bis Ende 2027</small></div>
+ </div>
+</section>
+
+<div class="section-head"><div><h2>01 / CHARACTER SKILLS</h2><p>Jeder Bereich hat eigene XP und ein eigenes Level.</p></div></div>
+<section class="grid" id="domainGrid"></section>
+
+<div class="section-head"><div><h2>02 / QUEST BOARD</h2><p>Erledige echte Aufgaben und sammle XP im passenden Bereich.</p></div><button class="primary" id="focusAdd">+ Neue Quest</button></div>
+<section class="quest-layout">
+ <div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:13px"><b>Aktive & abgeschlossene Quests</b><span class="eyebrow" id="questCount">0 QUESTS</span></div><div class="quest-list" id="questList"></div></div>
+ <div class="panel" id="addQuestPanel">
+  <div class="eyebrow" style="margin-bottom:8px">New mission</div><h3 style="margin:0 0 14px">Quest erstellen</h3>
+  <form id="questForm">
+   <div class="form-grid">
+    <div class="field full"><label for="questName">QUEST NAME</label><input id="questName" maxlength="70" placeholder="z. B. ESP32: Sensor auslesen" required></div>
+    <div class="field"><label for="questDomain">BEREICH</label><select id="questDomain"></select></div>
+    <div class="field"><label for="questXP">XP-BELOHNUNG</label><select id="questXP"><option value="10">10 · Easy</option><option value="20" selected>20 · Normal</option><option value="35">35 · Challenging</option><option value="50">50 · Hard</option><option value="100">100 · Epic</option><option value="200">200 · Project</option></select></div>
+    <div class="field full"><label for="questDesc">BESCHREIBUNG (OPTIONAL)</label><textarea id="questDesc" maxlength="180" placeholder="Was genau möchtest du schaffen?"></textarea></div>
+   </div>
+   <button class="primary add-btn" type="submit">Quest hinzufügen +</button>
+  </form>
+ </div>
+</section>
+
+<div class="section-head"><div><h2>03 / MAIN STORY — 2027</h2><p>Deine langfristigen Missionen. Fortschritt entsteht durch abgeschlossene Meilensteine.</p></div></div>
+<section class="goal-grid">
+ <article class="panel goal"><div class="tag">Chapter 01 · Academics</div><h3>Raise the Standard</h3><p>Noten verbessern, Lernlücken schließen und einen starken, stabilen Abiturschnitt aufbauen.</p><div class="progress"><span style="width:25%;background:var(--cyan)"></span></div><small style="color:var(--muted)">Phase 1: verbessern → Phase 2: stabilisieren → Phase 3: Ziel erreichen</small></article>
+ <article class="panel goal"><div class="tag">Chapter 02 · Engineering</div><h3>Build Real Things</h3><p>ESP32, Elektronik, PCB-Design, Robotik und eigene funktionierende Projekte entwickeln.</p><div class="progress"><span style="width:12%;background:var(--green)"></span></div><small style="color:var(--muted)">Lernen → Prototyp → eigene Leiterplatte → fertiges Projekt</small></article>
+ <article class="panel goal"><div class="tag">Chapter 03 · Independence</div><h3>Repair & Create Value</h3><p>Server mit T470/T500 betreiben, Geräte reparieren, testen und gewinnbringend verkaufen.</p><div class="progress"><span style="width:15%;background:var(--gold)"></span></div><small style="color:var(--muted)">Diagnose → Reparatur → Verkauf → wiederholen</small></article>
+</section>
+
+<div class="section-head"><div><h2>04 / ACHIEVEMENTS</h2><p>Meilensteine, die du dir durch echte Fortschritte freischaltest.</p></div></div>
+<section class="achievement-grid" id="achievementGrid"></section>
+
+<div class="section-head"><div><h2>05 / ACTIVITY LOG</h2><p>Deine letzten abgeschlossenen Missionen.</p></div></div>
+<section class="panel"><div class="history" id="history"></div></section>
+<div class="footer">LIFE RPG · PROJECT 2027 · Deine Daten bleiben lokal in diesem Browser.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const domains = [
+ {id:"academics",name:"Academics",icon:"📚",color:"#55d6e8",desc:"Schule, Abitur, Mathematik, Physik, Chemie & Sprachen."},
+ {id:"engineering",name:"Engineering",icon:"⚙️",color:"#62d6a5",desc:"ESP32, Arduino, Elektronik, PCB-Design & Robotik."},
+ {id:"technology",name:"Technology",icon:"💻",color:"#7297ff",desc:"Linux, Server, T470/T500, Docker, Netzwerke & Code."},
+ {id:"business",name:"Business",icon:"🔧",color:"#f2c66d",desc:"PCs, Laptops und Kameras reparieren, testen & verkaufen."},
+ {id:"physical",name:"Physical",icon:"🏋️",color:"#ff8eaa",desc:"Krafttraining, Muskelaufbau, Fitness & Regeneration."},
+ {id:"knowledge",name:"Knowledge",icon:"🧠",color:"#b99aff",desc:"Wissenschaft, neue Themen und Wissen außerhalb der Schule."}
+];
+const starterQuests = [
+ {id:"s1",name:"30 Minuten konzentriert Mathematik lernen",domain:"academics",xp:20,desc:"Aktiv Aufgaben lösen, nicht nur lesen.",done:false},
+ {id:"s2",name:"Ein Physik- oder Chemiekonzept verstehen",domain:"academics",xp:20,desc:"Erkläre es anschließend in eigenen Worten.",done:false},
+ {id:"s3",name:"ESP32: ein kleines Experiment durchführen",domain:"engineering",xp:35,desc:"Zum Beispiel einen Sensor auslesen.",done:false},
+ {id:"s4",name:"30 Minuten an einem eigenen Projekt arbeiten",domain:"technology",xp:20,desc:"Server, Linux, Programmierung oder Netzwerk.",done:false},
+ {id:"s5",name:"Ein Gerät untersuchen oder Fehler diagnostizieren",domain:"business",xp:35,desc:"Systematisch prüfen und dokumentieren.",done:false},
+ {id:"s6",name:"Training absolvieren",domain:"physical",xp:20,desc:"Saubere Technik und sinnvolle Belastung.",done:false}
+];
+const defaultState = {xp:{academics:0,engineering:0,technology:0,business:0,physical:0,knowledge:0},quests:starterQuests,history:[],createdAt:new Date().toISOString()};
+let state;
+try{state=JSON.parse(localStorage.getItem("lifeRpg2027"))||structuredClone(defaultState)}catch(e){state=JSON.parse(JSON.stringify(defaultState))}
+function save(){localStorage.setItem("lifeRpg2027",JSON.stringify(state))}
+function levelFor(xp){return Math.floor(xp/100)+1}
+function levelProgress(xp){return xp%100}
+function totalXP(){return Object.values(state.xp).reduce((a,b)=>a+b,0)}
+function rank(level){if(level>=30)return"LEGEND";if(level>=20)return"MASTER";if(level>=10)return"VETERAN";if(level>=5)return"ADVENTURER";if(level>=2)return"APPRENTICE";return"ROOKIE"}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const total=totalXP(),lv=levelFor(total),prog=levelProgress(total);
+ document.getElementById("overallLevel").textContent=String(lv).padStart(2,"0");
+ document.getElementById("rankName").textContent=rank(lv);
+ document.getElementById("overallProgressText").textContent=`${prog} / 100 XP`;
+ document.getElementById("overallProgress").style.width=prog+"%";
+ document.getElementById("totalXP").textContent=total.toLocaleString("de-DE");
+ document.getElementById("completedCount").textContent=state.quests.filter(q=>q.done).length;
+ const end=new Date("2027-12-31T23:59:59"),now=new Date();
+ document.getElementById("daysLeft").textContent=Math.max(0,Math.ceil((end-now)/86400000));
+ document.getElementById("domainGrid").innerHTML=domains.map(d=>{
+  const xp=state.xp[d.id]||0,l=levelFor(xp),p=levelProgress(xp);
+  return `<article class="panel domain-card" style="--domain:${d.color}"><div class="domain-top"><div class="domain-icon">${d.icon}</div><span class="eyebrow">LVL ${l}</span></div><h3>${d.name}</h3><div class="desc">${d.desc}</div><div class="domain-meta"><span>LEVEL ${l} PROGRESS</span><b>${p}/100 XP</b></div><div class="progress"><span style="width:${p}%"></span></div><div class="domain-bottom"><span>${xp.toLocaleString("de-DE")} TOTAL XP</span><span>${100-p} XP bis Level ${l+1}</span></div></article>`;
+ }).join("");
+ document.getElementById("questDomain").innerHTML=domains.map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
+ const sorted=[...state.quests].sort((a,b)=>Number(a.done)-Number(b.done));
+ document.getElementById("questCount").textContent=state.quests.length+" QUESTS";
+ document.getElementById("questList").innerHTML=sorted.length?sorted.map(q=>{
+  const d=domains.find(x=>x.id===q.domain)||domains[0];
+  return `<div class="quest ${q.done?"done":""}"><button class="quest-check" data-toggle="${q.id}" title="${q.done?"Erneut öffnen":"Quest abschließen"}">${q.done?"✓":""}</button><div class="quest-info"><div class="quest-name">${escapeHTML(q.name)}</div><div class="quest-detail">${d.icon} ${d.name}${q.desc?" · "+escapeHTML(q.desc):""}</div></div><span class="xp">+${q.xp} XP</span><button class="subtle" data-delete="${q.id}" title="Quest löschen" style="padding:6px 9px">×</button></div>`;
+ }).join(""):`<div class="empty">Noch keine Quests. Erstelle deine erste Mission!</div>`;
+ const achievements=[
+  ["🌱","First Steps","Sammle deine ersten 50 XP",total>=50],
+  ["⚡","Getting Stronger","Erreiche 500 Gesamt-XP",total>=500],
+  ["🏆","Level Five","Erreiche Gesamtlevel 5",lv>=5],
+  ["📚","Scholar","Sammle 500 Academics-XP",(state.xp.academics||0)>=500],
+  ["🔩","Maker","Sammle 500 Engineering-XP",(state.xp.engineering||0)>=500],
+  ["🖥️","System Builder","Sammle 500 Technology-XP",(state.xp.technology||0)>=500],
+  ["💼","Entrepreneur","Sammle 500 Business-XP",(state.xp.business||0)>=500],
+  ["🔥","Consistency","Schließe 25 Quests ab",state.quests.filter(q=>q.done).length>=25]
+ ];
+ document.getElementById("achievementGrid").innerHTML=achievements.map(a=>`<div class="achievement ${a[3]?"":"locked"}"><div class="medal">${a[0]}</div><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join("");
+ document.getElementById("history").innerHTML=state.history.length?state.history.slice(0,12).map(h=>`<div class="history-row"><span>${escapeHTML(h.name)} <span style="color:var(--muted)">· ${escapeHTML(h.domain)} · ${new Date(h.date).toLocaleDateString("de-DE")}</span></span><span>+${h.xp} XP</span></div>`).join(""):`<div class="empty">Deine abgeschlossenen Quests erscheinen hier.</div>`;
+}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+document.getElementById("questForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=document.getElementById("questName").value.trim();if(!name)return;
+ state.quests.push({id:"q"+Date.now(),name,domain:document.getElementById("questDomain").value,xp:Number(document.getElementById("questXP").value),desc:document.getElementById("questDesc").value.trim(),done:false});
+ save();render();e.target.reset();toast("Quest hinzugefügt. Deine Mission wartet!");
+});
+document.getElementById("questList").addEventListener("click",e=>{
+ const toggle=e.target.closest("[data-toggle]"),del=e.target.closest("[data-delete]");
+ if(toggle){
+  const q=state.quests.find(x=>x.id===toggle.dataset.toggle);if(!q)return;
+  if(!q.done){q.done=true;state.xp[q.domain]=(state.xp[q.domain]||0)+q.xp;state.history.unshift({name:q.name,domain:(domains.find(d=>d.id===q.domain)||{}).name||q.domain,xp:q.xp,date:new Date().toISOString()});toast(`Quest abgeschlossen: +${q.xp} XP!`)}
+  else{q.done=false;state.xp[q.domain]=Math.max(0,(state.xp[q.domain]||0)-q.xp);const i=state.history.findIndex(h=>h.name===q.name&&h.xp===q.xp);if(i>=0)state.history.splice(i,1);toast("Quest wieder geöffnet. XP zurückgebucht.")}
+  save();render();
+ }
+ if(del){const id=del.dataset.delete;const q=state.quests.find(x=>x.id===id);if(!q)return;if(q.done){toast("Abgeschlossene Quests erst wieder öffnen.");return}state.quests=state.quests.filter(x=>x.id!==id);save();render();toast("Quest entfernt.")}
+});
+document.getElementById("focusAdd").addEventListener("click",()=>{document.getElementById("addQuestPanel").scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("questName").focus()});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="life-rpg-backup.json";a.click();URL.revokeObjectURL(url);toast("Backup exportiert.");
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ if(confirm("Wirklich alle XP, Quests und Fortschritte löschen? Exportiere vorher ein Backup, wenn du es behalten möchtest.")){state=JSON.parse(JSON.stringify(defaultState));save();render();toast("Spielstand zurückgesetzt.")}
+});
+render();
+</script>
+</body>
+</html>
